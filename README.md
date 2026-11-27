@@ -27,12 +27,4 @@
 | `practical_15` | ПЗ15: пошук, багаторівнева фільтрація, двоступеневе сортування, вибір |
 | `practical_16` | ПЗ16: GPS (LocationManager), дозволи, маркери, InfoWindow, відстані |
 
-Кожен застосунок має перемикач: **ДЗ / Базовий / Середній / Просунутий**.
 
-## Запуск
-1. Android Studio → *Open* → тека `MobileDev_PR1`, дочекатися Gradle Sync.
-2. У списку конфігурацій обрати `practical_1` … `practical_4` і натиснути *Run*.
-
-Тестовий обліковий запис у ПЗ4: `operator` / `wind2024`. У ПЗ11: `admin`/`admin123`, `operator`/`wind2024`, `viewer`/`view2024`.
-
-Скриншоти всіх екранів (тека `screenshots/`) згенеровано тестами Paparazzi: `gradle recordPaparazziDebug`.
