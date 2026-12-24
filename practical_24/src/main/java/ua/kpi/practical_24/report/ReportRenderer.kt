@@ -239,7 +239,7 @@ class DocWriter(private val sink: PageSink, private val footer: String, private 
         text("АЕС-МОНІТОР · ВАРІАНТ 4", 8.5f, TEAL, bold = true)
         text(title, 19f, DARK, bold = true)
         text(subtitle, 10f, GREY)
-        space(4)
+        space(4f)
     }
 
     fun drawOnCanvas(block: (Canvas) -> Unit) = block(c)
@@ -405,7 +405,7 @@ object ReportRenderer {
         d.units.filter { it.status == UnitStatus.OUTAGE }.forEach { w.bullet("${it.unit.name} у ППР — контроль фону в приміщеннях блока під час ремонту.") }
         w.bullet("Виробіток станції за ${spec.days} діб: %.1f ГВт·год.".format(Locale.US, d.energyGwh))
         if (spec.comment.isNotBlank()) { w.heading("Коментар", 2); w.text(spec.comment) }
-        w.space(16); w.text("Склав: ${spec.author}", 10f, DocWriter.GREY)
+        w.space(16f); w.text("Склав: ${spec.author}", 10f, DocWriter.GREY)
     }
 
     private fun radiationSummary(d: ReportData): String {
