@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Іконка застосунку: градирня АЕС і знак радіаційного контролю -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0E3A4F" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#5FB7C9" android:pathData="M30,84 C36,66 36,50 32,30 L58,30 C54,50 54,66 60,84 Z" />
+    <path android:fillColor="#E8F4F7" android:pathData="M30,30 C34,22 44,20 48,24 C52,18 62,20 62,28 Z" />
+    <path android:fillColor="#F2C230" android:pathData="M76,52 m-14,0 a14,14 0 1,1 28,0 a14,14 0 1,1 -28,0" />
+    <path android:fillColor="#0E3A4F" android:pathData="M76,52 m-3,0 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0" />
+    <path android:fillColor="#0E3A4F" android:pathData="M76,48 L71,40 A12,12 0 0,1 81,40 Z M72.5,54 L64,54 A12,12 0 0,1 69,45.5 Z M79.5,54 L83,45.5 A12,12 0 0,1 88,54 Z" />
+    <path android:fillColor="#0E3A4F" android:pathData="M74,56 L79,56 L82,63 A12,12 0 0,1 71,63 Z" />
+</vector>

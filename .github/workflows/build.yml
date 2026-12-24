@@ -1,11 +1,11 @@
-# Автоматична збірка на серверах GitHub (без Android Studio):
-# збирає APK усіх застосунків і робить скриншоти всіх екранів.
-# Результати: вкладка Actions → останній запуск → Artifacts.
 name: Build APK and screenshots
 
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,26 +22,17 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Unit-тести і скриншоти екранів
+      - name: Тести і скриншоти ПР6
         run: |
           set -o pipefail
-          gradle recordPaparazziDebug --continue 2>&1 | tee build-log.txt
+          gradle $(cat .ci-tasks) --continue 2>&1 | tee build-log.txt
 
-      - name: Збірка APK
+      - name: Публікація скриншотів у гілку ci-screens
+        if: always()
         run: |
-          set -o pipefail
-          gradle assembleDebug --continue 2>&1 | tee -a build-log.txt
-
-      - name: Скриншоти
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: "**/src/test/snapshots/images/*.png"
-
-      - name: APK
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: apk
-          path: "**/build/outputs/apk/debug/*.apk"
+          mkdir -p /tmp/shots && for m in practical_*; do [ -d $m/src/test/snapshots/images ] || continue
+            for f in $m/src/test/snapshots/images/*.png; do cp "$f" "/tmp/shots/${m}_$(basename "$f" | sed -E 's/.*ScreenshotTest_//')"; done; done
+          [ -d /tmp/extra ] && cp -r /tmp/extra/* /tmp/shots/ || true
+          grep -E "^e: |error:|FAILED|What went wrong|Exception|BUILD" -A4 build-log.txt | head -400 > /tmp/shots/errors.txt || true
+          git config user.name "TV31Yarik"; git config user.email "TV31Yarik@users.noreply.github.com"
+          git checkout --orphan ci-screens && git rm -rfq . && cp -r /tmp/shots/* . && git add . && git commit -qm "screens" && git push -f origin ci-screens
