@@ -149,7 +149,7 @@ fun BasicCsvScreen(repo: JournalRepository, autoLoad: Boolean = true, vm: Journa
             NumberField(s.form.dose, "Доза, мкЗв/год", { v -> vm.editForm { it.copy(dose = v) } }, Modifier.weight(1f))
         }
         s.form.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { vm.submit() }) { Text("Зберегти в CSV") }
             OutlinedButton(onClick = { vm.reload() }) { Text("Прочитати") }
             OutlinedButton(onClick = { vm.corrupt() }) { Text("Зіпсувати") }
@@ -182,7 +182,7 @@ fun MediumJsonScreen(repo: JournalRepository, autoLoad: Boolean = true, vm: Jour
             UnitStatus.entries.forEach { st -> FilterChip(s.form.status == st, { vm.editForm { it.copy(status = st) } }, { Text(st.title) }) }
         }
         s.form.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { vm.submit(requireAll = true) }) { Text("Зберегти в JSON") }
             OutlinedButton(onClick = { vm.fillDemo() }) { Text("Демо") }
             OutlinedButton(onClick = { vm.corrupt() }) { Text("Зіпсувати") }
@@ -233,7 +233,7 @@ fun AdvancedAnalyticsScreen(repo: JournalRepository, autoLoad: Boolean = true, v
                 Stat("Записів", "${rows.size}", Modifier.weight(1f))
                 Stat("Сер. доза", "%.3f".format(Locale.US, st.average), Modifier.weight(1f))
                 Stat("Макс. доза", "%.3f".format(Locale.US, st.max), Modifier.weight(1f))
-                Stat("Вироблено", "%.1f ГВт·год".format(Locale.US, rows.sumOf { it.powerMw } * 6 / 1000), Modifier.weight(1.3f))
+                Stat("ГВт·год", "%.1f".format(Locale.US, rows.sumOf { it.powerMw } * 6 / 1000), Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -273,7 +273,7 @@ fun HomeworkJournalScreen(repo: JournalRepository, autoLoad: Boolean = true, vm:
             NumberField(s.form.dose, "Доза, мкЗв/год", { v -> vm.editForm { it.copy(dose = v) } }, Modifier.weight(1f))
         }
         s.form.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { vm.submit() }) { Text("Додати запис") }
             OutlinedButton(onClick = { vm.fillDemo() }) { Text("Демо-дані") }
             OutlinedButton(onClick = { vm.clear() }) { Text("Очистити") }

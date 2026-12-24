@@ -32,7 +32,7 @@ data class JournalRecord(
 }
 
 /** Поля, за якими сортується список. */
-enum class SortField(val title: String) { TIME("Дата"), UNIT("Блок"), POWER("Потужність"), DOSE("Доза") }
+enum class SortField(val title: String) { TIME("Дата"), UNIT("Блок"), POWER("МВт"), DOSE("Доза") }
 
 /** Період вибірки для аналітики. */
 enum class Period(val title: String, val hours: Int?) { DAY("24 год", 24), WEEK("7 днів", 168), MONTH("30 днів", 720), ALL("Усі", null) }

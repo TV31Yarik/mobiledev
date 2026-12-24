@@ -109,7 +109,7 @@ object JsonCodec {
         val file = try {
             gson.fromJson(text, JournalFile::class.java)
         } catch (e: JsonParseException) {
-            return ParseResult(emptyList(), listOf("Некоректний JSON: ${e.cause?.message ?: e.message}".take(160)))
+            return ParseResult(emptyList(), listOf("Некоректний JSON: " + (e.cause?.message ?: e.message ?: "").substringBefore(" See ").substringBefore("\nSee").take(120)))
         } ?: return ParseResult(emptyList(), listOf("Некоректний JSON"))
         val errors = mutableListOf<String>()
         val records = (file.records ?: emptyList()).mapIndexedNotNull { i, d ->

@@ -27,6 +27,13 @@ jobs:
           set -o pipefail
           gradle $(cat .ci-tasks) --continue 2>&1 | tee build-log.txt
 
+      - name: Додаткові матеріали (сторінки PDF, звіти тестів)
+        if: always()
+        run: |
+          mkdir -p /tmp/extra
+          for f in practical_24/build/report-pages/*.png; do [ -f "$f" ] && cp "$f" "/tmp/extra/pdf_$(basename $f)"; done || true
+          [ -f .ci-extra.sh ] && bash .ci-extra.sh || true
+
       - name: Публікація скриншотів у гілку ci-screens
         if: always()
         run: |
