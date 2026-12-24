@@ -22,10 +22,24 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Ключ підпису release (тимчасовий, створюється для кожної збірки)
+        run: |
+          PW=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore $RUNNER_TEMP/npp-release.jks -alias npp -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass $PW -keypass $PW -dname "CN=Hrebeniuk Yaroslav, OU=TV-31, O=KPI, L=Kyiv, C=UA"
+          echo "NPP_KEYSTORE=$RUNNER_TEMP/npp-release.jks" >> $GITHUB_ENV
+          echo "NPP_STORE_PASSWORD=$PW" >> $GITHUB_ENV
+          echo "NPP_KEY_PASSWORD=$PW" >> $GITHUB_ENV
+
+      - name: Release-збірки ПЗ27 (APK і AAB)
+        run: |
+          set -o pipefail
+          [ -f .ci-pre-tasks ] && gradle $(cat .ci-pre-tasks) --continue 2>&1 | tee build-log.txt || true
+
       - name: Тести і скриншоти ПР6
         run: |
           set -o pipefail
-          gradle $(cat .ci-tasks) --continue 2>&1 | tee build-log.txt
+          gradle $(cat .ci-tasks) --continue 2>&1 | tee -a build-log.txt
 
       - name: Додаткові матеріали (сторінки PDF, звіти тестів)
         if: always()

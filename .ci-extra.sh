@@ -17,3 +17,15 @@ for f in sorted(glob.glob('practical_25/build/test-results/testDebugUnitTest/*.x
         if fl is not None: print('       ', (fl.get('message') or '')[:300])
 PY
 ls $M/reports/coverage/test/debug/ > /tmp/extra/coverage_dirs.txt 2>&1 || true
+# Release ПЗ27: підпис, розміри, файли
+R=practical_27/build/outputs
+AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+{
+  echo "== Розміри пакетів =="; find $R -name "*.apk" -o -name "*.aab" | sort | while read f; do echo "$(stat -c %s $f) $f"; done
+  echo; echo "== apksigner verify (fullRelease) =="; $AS verify --verbose --print-certs $R/apk/full/release/practical_27-full-release.apk 2>&1 | head -30
+  echo; echo "== keytool AAB =="; keytool -printcert -jarfile $R/bundle/fullRelease/practical_27-full-release.aab 2>&1 | head -14
+  echo; echo "== R8 mapping (фрагмент) =="; M=practical_27/build/outputs/mapping/fullRelease/mapping.txt; wc -l $M; grep -E "^ua\.kpi\.(practical_27|npp)\." $M | head -15
+  echo; echo "== dex-класи =="; unzip -l $R/apk/full/release/practical_27-full-release.apk | grep -E "dex|resources.arsc" ; unzip -l $R/apk/full/debug/practical_27-full-debug.apk | grep -E "dex|resources.arsc"
+} > /tmp/extra/release_info.txt 2>&1
+cp $R/apk/full/release/practical_27-full-release.apk /tmp/extra/ 2>/dev/null || true
+cp $R/bundle/fullRelease/practical_27-full-release.aab /tmp/extra/ 2>/dev/null || true

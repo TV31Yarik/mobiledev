@@ -149,7 +149,7 @@ fun HomeworkReportScreen(vm: ReportViewModel, open: (SavedReport) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Header("Звіт по енергоблоку", "Текст, таблиці показників, графіки потужності й фону та добовий виробіток обраного блока")
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (1..4).forEach { n -> FilterChip(s.spec.unitNumber == n, { vm.edit { it.copy(unitNumber = n) } }, { Text("Блок №$n") }) }
         }
         DaysChips(s, vm)
