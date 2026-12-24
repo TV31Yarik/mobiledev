@@ -118,14 +118,15 @@ fun BasicResourceScreen(vm: ResourceViewModel, autoStart: Boolean = true) {
 }
 
 @Composable
-private fun Bar(title: String, percent: Double?, text: String?, inverse: Boolean = false) {
+private fun Bar(title: String, percent: Double?, text: String?, inverse: Boolean = false, compact: Boolean = false) {
     val p = (percent ?: 0.0)
     val load = if (inverse) Load.of(100 - p) else Load.of(p)
     val anim by animateFloatAsState((p / 100).toFloat().coerceIn(0f, 1f), tween(500), label = "bar")
     val color by animateColorAsState(load.color(), label = "barColor")
     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.padding(12.dp)) {
-            Row { Text(title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold); Text(text ?: "—") }
+            if (compact) { Text(title, fontWeight = FontWeight.SemiBold); Text(text ?: "—", style = MaterialTheme.typography.bodySmall) }
+            else Row { Text(title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold); Text(text ?: "—") }
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(progress = { anim }, modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)), color = color,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant, drawStopIndicator = {})
@@ -247,8 +248,8 @@ fun AdvancedResourceScreen(vm: ResourceViewModel, autoStart: Boolean = true) {
             ChartCard("Мережа: ↓ ${f1(s.network?.rxKbps ?: 0.0)} ↑ ${f1(s.network?.txKbps ?: 0.0)} КБ/с", s.netHistory, Color(0xFFE07A1F), "КБ/с", maxY = null)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (Metric.BATTERY in s.visible) s.battery?.let { b -> Box(Modifier.weight(1f)) { Bar("Батарея", b.percent.toDouble(), "${b.percent}% · ${f1(b.tempC)} °C", inverse = true) } }
-            if (Metric.STORAGE in s.visible) s.storage?.let { st -> Box(Modifier.weight(1f)) { Bar("Сховище", st.usedPercent, "вільно ${f1(st.freeGb)} ГБ") } }
+            if (Metric.BATTERY in s.visible) s.battery?.let { b -> Box(Modifier.weight(1f)) { Bar("Батарея", b.percent.toDouble(), "${b.percent}% · ${f1(b.tempC)} °C", inverse = true, compact = true) } }
+            if (Metric.STORAGE in s.visible) s.storage?.let { st -> Box(Modifier.weight(1f)) { Bar("Сховище", st.usedPercent, "вільно ${f1(st.freeGb)} ГБ", compact = true) } }
         }
         Text("Потоки збирачів:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.padding(top = 6.dp))
         s.threads.forEach { (m, t) -> Text("${m.title}: $t", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
