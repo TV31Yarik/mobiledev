@@ -1,4 +1,4 @@
-# Практичні роботи №1–5 
+# Практичні роботи №1–6 
 
 ## Структура
 | Модуль | Зміст |
@@ -27,5 +27,20 @@
 | `practical_18` | ПЗ18: локальні сповіщення, канали, WorkManager, дії в сповіщеннях, імітація push (FCM JSON) |
 | `practical_19` | ПЗ19: графіки енергоспоживання на Canvas — лінійний, стовпчиковий, комбінований, масштаб, підказки |
 | `practical_20` | ПЗ20: власні Compose-компоненти — рівень нахилу, шкала, векторний компас, індикатор вібрації |
+| `npp` | ПР6 (варіант 4 — АЕС з радіаційним моніторингом): тема світла/темна, моделі постів ПРК і енергоблоків, генератор даних, аналіз фону, шкала дозиметра |
+| `practical_21` | ПЗ21: анімації — spring, updateTransition, AnimatedContent, Animatable, нескінченний «пульс»; дозиметричний дашборд |
+| `practical_22` | ПЗ22: CSV і JSON (Gson) у внутрішньому сховищі, обробка помилок, фільтр за періодом, графіки |
+| `practical_23` | ПЗ23: фото й документи (Photo Picker, SAF, камера), перевірка типу за вмістом, PdfRenderer, DOCX, кеш мініатюр |
+| `practical_24` | ПЗ24: PDF-звіти (PdfDocument) — таблиці, графіки, багатосторінковий звіт зі змістом, асинхронна генерація |
+| `practical_25` | ПЗ25: unit-, інтеграційні, асинхронні та UI-тести (JUnit, coroutines-test, Robolectric, Compose UI Test), покриття JaCoCo |
+| `practical_26` | ПЗ26: моніторинг CPU, пам'яті, батареї, мережі, сховища в окремих потоках; світла/темна тема зі збереженням |
+| `practical_27` | ПЗ27: release «АЕС-Монітор» — підпис keystore, R8, build flavors demo/full, APK і AAB, самоперевірка, картка Google Play |
 
-
+## Release-збірка (ПЗ27)
+Ключ підпису не зберігається в репозиторії. Створіть його і передайте шлях та паролі через змінні середовища:
+```
+keytool -genkeypair -keystore npp-release.jks -alias npp -keyalg RSA -keysize 2048 -validity 10000
+export NPP_KEYSTORE=$PWD/npp-release.jks NPP_STORE_PASSWORD=... NPP_KEY_PASSWORD=...
+gradle :practical_27:assembleFullRelease :practical_27:bundleFullRelease
+```
+Без ключа release-збірка підписується debug-ключем.
