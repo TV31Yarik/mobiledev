@@ -7,6 +7,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,6 +34,15 @@ jobs:
         run: |
           set -o pipefail
           gradle assembleDebug --continue 2>&1 | tee -a build-log.txt
+
+      - name: Публікація скриншотів у гілку ci-screens
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && for m in practical_*; do [ -d $m/src/test/snapshots/images ] || continue
+            for f in $m/src/test/snapshots/images/*.png; do cp "$f" "/tmp/shots/${m}_$(basename "$f" | sed -E 's/.*ScreenshotTest_//')"; done; done
+          grep -E "^e: |error:|FAILED|What went wrong|Exception" -A3 build-log.txt | head -300 > /tmp/shots/errors.txt || true
+          git config user.name "TV31Yarik"; git config user.email "TV31Yarik@users.noreply.github.com"
+          git checkout --orphan ci-screens && git rm -rfq . && cp /tmp/shots/* . && git add . && git commit -qm "screens" && git push -f origin ci-screens
 
       - name: Скриншоти
         if: always()
