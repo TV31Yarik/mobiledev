@@ -62,7 +62,7 @@ class ScreenshotTour {
         go("add?post=Z1", "Вимір переносним"); rule.onNodeWithTag(Tags.DOSE_FIELD).performTextInput("0,42")
         rule.shot("05_add_reading")
         rule.onNodeWithTag(Tags.SAVE).performClick()
-        rule.waitUntil(5_000) { nav.currentDestination?.route?.startsWith("post/") == true }   // збереження завершено, повернулися назад
+        rule.awaitText("Журнал вимірів")   // збереження завершено — повернулися на картку поста
         go("alarms", "Журнал тривог"); rule.shot("06_alarms")
         go("map", "Моє місцезнаходження"); rule.shot("07_map")
         go("analytics", "Статистика постів"); rule.shot("08_analytics_day")
