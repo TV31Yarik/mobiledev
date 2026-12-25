@@ -240,7 +240,7 @@ fun PostDetailsScreen(vm: PostDetailsViewModel, onAdd: () -> Unit, onDocs: () ->
         s.forecast?.let { f ->
             val steps = f.stepsTo(RadiationNorms.ELEVATED_FROM)
             Text(if (steps != null && s.latest?.level == RadiationLevel.NORMAL) "За прогнозом поріг 0,30 мкЗв/год може бути перевищено через $steps год"
-                else "Прогноз (метод Холта): %s мкЗв/год через 6 год".format(f3(f.points.last())), style = MaterialTheme.typography.bodySmall,
+                else "Прогноз (метод Холта із затуханням тренду): %s мкЗв/год через 6 год".format(f3(f.points.last())), style = MaterialTheme.typography.bodySmall,
                 color = if (steps != null) LevelElevated else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         s.stats?.let { st -> Text("Мін %s · сер. %s · макс %s мкЗв/год (%d вимірів)".format(f3(st.min), f3(st.average), f3(st.max), st.count), style = MaterialTheme.typography.bodySmall) }
@@ -374,7 +374,7 @@ fun AnalyticsScreen(vm: AnalyticsViewModel) {
         ForecastChart(chart, if (s.period == Period.DAY) s.forecast?.points.orEmpty() else emptyList())
         if (s.period != Period.DAY) Text("Для довгих періодів показано середні за ${if (s.period == Period.WEEK) 3 else 12} год", style = MaterialTheme.typography.labelSmall)
         s.forecast?.let { f ->
-            Text("Прогноз (Холт, α=0,5, β=0,3): рівень %s, тренд %+.4f мкЗв/год за годину".format(f3(f.level), f.trendPerStep), style = MaterialTheme.typography.bodySmall)
+            Text("Прогноз (Холт, α=0,5, β=0,3, φ=0,85): рівень %s, тренд %+.4f мкЗв/год за годину".format(f3(f.level), f.trendPerStep), style = MaterialTheme.typography.bodySmall)
         }
         SectionTitle("Статистика постів за ${s.period.title}")
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {

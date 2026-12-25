@@ -62,8 +62,9 @@ object RadiationAnalyzer {
 }
 
 /**
- * Короткостроковий прогноз потужності дози методом подвійного експоненційного згладжування (Холта):
- * рівень L і тренд T оновлюються для кожної точки, прогноз на h кроків — L + h·T.
+ * Короткостроковий прогноз потужності дози методом подвійного експоненційного згладжування (Холта)
+ * із затуханням тренду: рівень L і тренд T оновлюються для кожної точки, прогноз на h кроків —
+ * L + (φ + φ² + … + φʰ)·T. Затухання φ < 1 не дає прогнозу безмежно зростати після короткого сплеску.
  */
 object Forecaster {
     data class Result(val points: List<Double>, val level: Double, val trendPerStep: Double) {
@@ -71,17 +72,18 @@ object Forecaster {
         fun stepsTo(threshold: Double): Int? = points.indexOfFirst { it >= threshold }.takeIf { it >= 0 }?.plus(1)
     }
 
-    fun holt(values: List<Double>, steps: Int, alpha: Double = 0.5, beta: Double = 0.3): Result? {
+    fun holt(values: List<Double>, steps: Int, alpha: Double = 0.5, beta: Double = 0.3, phi: Double = 0.85): Result? {
         if (values.size < 2 || steps <= 0) return null
-        require(alpha in 0.0..1.0 && beta in 0.0..1.0) { "Коефіцієнти згладжування мають бути в межах 0..1" }
+        require(alpha in 0.0..1.0 && beta in 0.0..1.0 && phi in 0.0..1.0) { "Коефіцієнти мають бути в межах 0..1" }
         var level = values[0]
         var trend = values[1] - values[0]
         for (i in 1 until values.size) {
             val prev = level
-            level = alpha * values[i] + (1 - alpha) * (level + trend)
-            trend = beta * (level - prev) + (1 - beta) * trend
+            level = alpha * values[i] + (1 - alpha) * (level + phi * trend)
+            trend = beta * (level - prev) + (1 - beta) * phi * trend
         }
-        return Result(List(steps) { h -> maxOf(0.0, level + (h + 1) * trend) }, level, trend)
+        var damp = 0.0
+        return Result(List(steps) { h -> damp += Math.pow(phi, (h + 1).toDouble()); maxOf(0.0, level + damp * trend) }, level, trend)
     }
 }
 

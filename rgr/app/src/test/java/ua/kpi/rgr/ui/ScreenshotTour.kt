@@ -61,7 +61,8 @@ class ScreenshotTour {
         go("post/S1", "Журнал вимірів"); rule.shot("04_post_details")
         go("add?post=Z1", "Вимір переносним"); rule.onNodeWithTag(Tags.DOSE_FIELD).performTextInput("0,42")
         rule.shot("05_add_reading")
-        rule.onNodeWithTag(Tags.SAVE).performClick(); rule.waitForIdle()
+        rule.onNodeWithTag(Tags.SAVE).performClick()
+        rule.waitUntil(5_000) { nav.currentDestination?.route?.startsWith("post/") == true }   // збереження завершено, повернулися назад
         go("alarms", "Журнал тривог"); rule.shot("06_alarms")
         go("map", "Моє місцезнаходження"); rule.shot("07_map")
         go("analytics", "Статистика постів"); rule.shot("08_analytics_day")

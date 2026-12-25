@@ -57,10 +57,13 @@ class DomainTest {
     }
 
     @Test fun holt_followsLinearTrend() {
-        val f = Forecaster.holt(listOf(0.10, 0.12, 0.14, 0.16, 0.18, 0.20), 3)!!
+        val f = Forecaster.holt(listOf(0.10, 0.12, 0.14, 0.16, 0.18, 0.20), 3, phi = 1.0)!!
         assertEquals(0.22, f.points[0], 0.01); assertEquals(0.26, f.points[2], 0.015)
-        assertEquals(1, Forecaster.holt(listOf(0.24, 0.26, 0.28), 5)!!.stepsTo(0.299))
+        assertEquals(1, Forecaster.holt(listOf(0.24, 0.26, 0.28), 5, phi = 1.0)!!.stepsTo(0.299))
         assertNull(Forecaster.holt(listOf(0.1), 3))
+        // Із затуханням прогноз після сплеску зростає повільніше, ніж лінійна екстраполяція
+        val spike = listOf(0.2, 0.2, 0.2, 0.55, 1.1, 1.31)
+        assertTrue(Forecaster.holt(spike, 6)!!.points.last() < Forecaster.holt(spike, 6, phi = 1.0)!!.points.last())
         assertTrue(Forecaster.holt(listOf(0.3, 0.2, 0.1, 0.05), 6)!!.points.all { it >= 0 })   // не від'ємний
     }
 
