@@ -1,0 +1,77 @@
+# РГР: збірка, тести (unit, інтеграційні, UI), звіт покриття, знімки екранів і release-збірка
+name: RGR build and tests
+
+on:
+  push:
+    paths: ["rgr/**", ".github/workflows/rgr.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rgr:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rgr
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Ключ підпису release (тимчасовий)
+        run: |
+          PW=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore $RUNNER_TEMP/npp.jks -alias npp -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass $PW -keypass $PW -dname "CN=Hrebeniuk Yaroslav, OU=TV-31, O=KPI, L=Kyiv, C=UA"
+          echo "NPP_KEYSTORE=$RUNNER_TEMP/npp.jks" >> $GITHUB_ENV
+          echo "NPP_STORE_PASSWORD=$PW" >> $GITHUB_ENV
+          echo "NPP_KEY_PASSWORD=$PW" >> $GITHUB_ENV
+
+      - name: Тести і звіт покриття
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport --continue 2>&1 | tee ../build-log.txt
+
+      - name: Збірка debug і release (APK, AAB)
+        if: always()
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug :app:assembleRelease :app:bundleRelease 2>&1 | tee -a ../build-log.txt
+
+      - name: Матеріали для пояснювальної записки
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p /tmp/out
+          cp rgr/app/build/screens/*.png /tmp/out/ 2>/dev/null || true
+          shot() { [ -f "$1" ] && google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1280,${3:-900} --screenshot="/tmp/out/$2.png" "file://$PWD/$1" >/dev/null 2>&1 || true; }
+          R=rgr/app/build/reports
+          shot $R/tests/testDebugUnitTest/index.html report_tests 760
+          shot $R/coverage/test/debug/index.html report_coverage 640
+          python3 - <<'PY' > /tmp/out/test_summary.txt
+          import glob, xml.etree.ElementTree as ET
+          for f in sorted(glob.glob('rgr/app/build/test-results/testDebugUnitTest/*.xml')):
+              r=ET.parse(f).getroot(); print(r.get('name'), r.get('tests'), r.get('failures'), r.get('errors'), r.get('time'))
+              for tc in r.findall('testcase'):
+                  bad = tc.find('failure') if tc.find('failure') is not None else tc.find('error')
+                  print('   ', 'FAIL' if bad is not None else 'ok', tc.get('name'), tc.get('time'))
+                  if bad is not None: print('       ', (bad.get('message') or '')[:400])
+          PY
+          O=rgr/app/build/outputs
+          AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          { find $O -name "*.apk" -o -name "*.aab" | while read f; do echo "$(stat -c %s $f) $f"; done
+            $AS verify --print-certs $O/apk/release/app-release.apk 2>&1 | head -8; } > /tmp/out/release_info.txt
+          cp $O/apk/release/app-release.apk /tmp/out/ 2>/dev/null || true
+          cp -r rgr/app/schemas /tmp/out/schemas 2>/dev/null || true
+          grep -E "^e: |error:|FAILED|What went wrong|Exception|BUILD" -A4 build-log.txt | head -300 > /tmp/out/errors.txt || true
+          git config user.name "TV31Yarik"; git config user.email "TV31Yarik@users.noreply.github.com"
+          git checkout --orphan ci-screens && git rm -rfq . && git clean -fdxq -e rgr && rm -rf rgr && cp -r /tmp/out/* . && git add . && git commit -qm "rgr" && git push -f origin ci-screens
