@@ -1,0 +1,14 @@
+digraph N {
+  rankdir=LR; nodesep=0.25; ranksep=0.7;
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#E6F3F5", color="#0B6E80"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#45555E", arrowsize=0.7];
+  drawer [label="Бічне меню\n(ModalNavigationDrawer)", fillcolor="#0B6E80", fontcolor="white"];
+  notif [label="Сповіщення\nпро тривогу", fillcolor="#FDECEA", color="#D23B30"];
+  d [label="dashboard\nОгляд"]; p [label="posts\nПости ПРК"]; a [label="alarms\nТривоги"]; m [label="map\nМапа"];
+  an [label="analytics\nАналітика"]; doc [label="documents\nДокументи і звіти"]; s [label="settings\nНалаштування"];
+  det [label="post/{id}\nДеталі поста", fillcolor="#FFF6DC", color="#B8860B"]; add [label="add?post={id}\nНовий вимір", fillcolor="#FFF6DC", color="#B8860B"];
+  drawer -> {d p a m an doc s};
+  d -> det [label="пост"]; p -> det; m -> det [label="маркер"]; d -> a [label="банер тривог"];
+  det -> add [label="Додати вимір"]; det -> doc [label="Документи"]; add -> det [label="зберегти\n(назад)", style=dashed];
+  notif -> a [label="extra route"];
+}

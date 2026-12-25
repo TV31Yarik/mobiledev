@@ -1,0 +1,42 @@
+digraph E {
+  rankdir=LR; nodesep=0.5; ranksep=1.0;
+  node [shape=plain, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#45555E", arrowhead=crow, arrowtail=tee, dir=both];
+  posts [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0B6E80">
+    <tr><td colspan="3" bgcolor="#0B6E80"><font color="white"><b>posts</b></font></td></tr>
+    <tr><td>PK</td><td align="left">id</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">name</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">type</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">xKm, yKm</td><td align="left">REAL</td></tr>
+    <tr><td></td><td align="left">lat, lon</td><td align="left">REAL</td></tr></table>>];
+  readings [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0B6E80">
+    <tr><td colspan="3" bgcolor="#0B6E80"><font color="white"><b>readings</b></font></td></tr>
+    <tr><td>PK</td><td align="left">id</td><td align="left">INTEGER</td></tr>
+    <tr><td>FK</td><td align="left">postId → posts.id</td><td align="left">TEXT</td></tr>
+    <tr><td>UQ</td><td align="left">timeMillis</td><td align="left">INTEGER</td></tr>
+    <tr><td></td><td align="left">doseRate</td><td align="left">REAL</td></tr>
+    <tr><td></td><td align="left">source</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">note</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">synced</td><td align="left">INTEGER</td></tr></table>>];
+  alarms [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#D23B30">
+    <tr><td colspan="3" bgcolor="#D23B30"><font color="white"><b>alarms</b></font></td></tr>
+    <tr><td>PK</td><td align="left">id</td><td align="left">INTEGER</td></tr>
+    <tr><td>FK</td><td align="left">postId → posts.id</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">timeMillis</td><td align="left">INTEGER</td></tr>
+    <tr><td></td><td align="left">level</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">doseRate</td><td align="left">REAL</td></tr>
+    <tr><td></td><td align="left">acknowledged</td><td align="left">INTEGER</td></tr></table>>];
+  att [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#6A4FB3">
+    <tr><td colspan="3" bgcolor="#6A4FB3"><font color="white"><b>attachments</b></font></td></tr>
+    <tr><td>PK</td><td align="left">id</td><td align="left">INTEGER</td></tr>
+    <tr><td>FK</td><td align="left">postId → posts.id</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">title, fileName</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">type</td><td align="left">TEXT</td></tr>
+    <tr><td></td><td align="left">addedAt, sizeBytes</td><td align="left">INTEGER</td></tr></table>>];
+  wc [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#777777">
+    <tr><td colspan="3" bgcolor="#777777"><font color="white"><b>weather_cache</b></font></td></tr>
+    <tr><td>PK</td><td align="left">id = 0</td><td align="left">INTEGER</td></tr>
+    <tr><td></td><td align="left">timeMillis, fetchedAt</td><td align="left">INTEGER</td></tr>
+    <tr><td></td><td align="left">temperatureC, windSpeedMs,<br/>windFromDeg, precipitationMm</td><td align="left">REAL</td></tr></table>>];
+  posts -> readings [label="1 : N\nвиміри поста"]; posts -> alarms [label="1 : N\nтривоги"]; posts -> att [label="1 : N\nфото й документи"];
+}

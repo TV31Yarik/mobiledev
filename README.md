@@ -44,3 +44,6 @@ export NPP_KEYSTORE=$PWD/npp-release.jks NPP_STORE_PASSWORD=... NPP_KEY_PASSWORD
 gradle :practical_27:assembleFullRelease :practical_27:bundleFullRelease
 ```
 Без ключа release-збірка підписується debug-ключем.
+
+## РГР
+Розрахунково-графічна робота — окремий проєкт у теці [`rgr/`](rgr/README.md): застосунок радіаційного моніторингу АЕС (варіант 4).

@@ -1,0 +1,35 @@
+digraph G {
+  rankdir=TB; nodesep=0.35; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#0B6E80", fillcolor="#E6F3F5"];
+  edge [color="#45555E", arrowsize=0.7, fontname="DejaVu Sans"];
+  subgraph cluster_ui { label="UI — Jetpack Compose (ui, ui.screens, ui.components)"; fontname="DejaVu Sans Bold"; fontsize=11; style="rounded,dashed"; color="#0B6E80";
+    screens [label="Екрани: Огляд, Пости, Деталі поста, Новий вимір,\nТривоги, Мапа, Аналітика, Документи, Налаштування"];
+    comps [label="Компоненти: DoseGauge, ForecastChart,\nStationMap, LevelChip; NppTheme"];
+    nav [label="NppRoot: бічне меню + NavHost"];
+  }
+  subgraph cluster_vm { label="ViewModel + StateFlow (ui)"; fontname="DejaVu Sans Bold"; fontsize=11; style="rounded,dashed"; color="#0B6E80";
+    vms [label="DashboardVM · PostsVM · PostDetailsVM · AddReadingVM · AlarmsVM\nMapVM · AnalyticsVM · DocumentsVM · SettingsVM"];
+  }
+  subgraph cluster_data { label="Дані (data)"; fontname="DejaVu Sans Bold"; fontsize=11; style="rounded,dashed"; color="#0B6E80";
+    repo [label="MonitoringRepository\n(offline-first, sync, тривоги)"];
+    wrepo [label="WeatherRepository\n(кеш TTL 30 хв)"];
+    arepo [label="AttachmentRepository\n(файли + метадані)"];
+    room [label="Room: AppDatabase\nPostDao · ReadingDao · AlarmDao\nAttachmentDao · WeatherDao", fillcolor="#FFF6DC", color="#B8860B"];
+    retro [label="Retrofit + Gson\nPrkApi · OpenMeteoApi", fillcolor="#FFF6DC", color="#B8860B"];
+  }
+  subgraph cluster_dom { label="Domain (чистий Kotlin)"; fontname="DejaVu Sans Bold"; fontsize=11; style="rounded,dashed"; color="#2E9D5B";
+    dom [label="RadiationAnalyzer · Forecaster (Холт) · GeoMath (IDW)\nMeteo · CsvCodec · ReadingGenerator · моделі", fillcolor="#E5F5EA", color="#2E9D5B"];
+  }
+  subgraph cluster_plat { label="Платформа Android (monitor, report)"; fontname="DejaVu Sans Bold"; fontsize=11; style="rounded,dashed"; color="#6A4FB3";
+    plat [label="RealtimeMonitor · AlarmNotifier · LocationSource\nSettingsStore · ShiftReport (PdfDocument)", fillcolor="#EFEAFA", color="#6A4FB3"];
+  }
+  server [label="Тестовий сервер мережі ПРК\n(OkHttp Interceptor)", shape=cylinder, fillcolor="#F2F2F2", color="#777777"];
+  meteo [label="api.open-meteo.com", shape=cylinder, fillcolor="#F2F2F2", color="#777777"];
+  sqlite [label="SQLite\nnpp_monitor.db", shape=cylinder, fillcolor="#F2F2F2", color="#777777"];
+  nav -> screens; screens -> comps [style=dotted, arrowhead=none];
+  screens -> vms [label=" події", fontsize=9]; vms -> screens [label=" StateFlow", fontsize=9, style=dashed];
+  vms -> repo; vms -> wrepo; vms -> arepo; vms -> dom [style=dashed]; vms -> plat [style=dashed];
+  repo -> room; repo -> retro; wrepo -> room; wrepo -> retro; arepo -> room; repo -> dom [style=dashed];
+  room -> sqlite; retro -> server; retro -> meteo;
+  plat -> repo [style=dashed];
+}

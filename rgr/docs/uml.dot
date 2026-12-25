@@ -1,0 +1,53 @@
+digraph U {
+  rankdir=LR; nodesep=0.3; ranksep=0.6;
+  node [shape=plain, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#45555E", arrowsize=0.7];
+  def [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF" color="#0B6E80">
+    <tr><td bgcolor="#0B6E80"><font color="white"><b>DashboardViewModel</b></font></td></tr>
+    <tr><td align="left">+state: StateFlow&lt;DashboardState&gt;</td></tr>
+    <tr><td align="left">+refresh()<br align="left"/>+loadWeather(force: Boolean)<br align="left"/></td></tr></table>>];
+  pdvm [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0B6E80">
+    <tr><td bgcolor="#0B6E80"><font color="white"><b>PostDetailsViewModel</b></font></td></tr>
+    <tr><td align="left">+state: StateFlow&lt;PostDetailsState&gt;</td></tr>
+    <tr><td align="left">history, forecast, attachments</td></tr></table>>];
+  avm [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0B6E80">
+    <tr><td bgcolor="#0B6E80"><font color="white"><b>AnalyticsViewModel</b></font></td></tr>
+    <tr><td align="left">+state: StateFlow&lt;AnalyticsState&gt;</td></tr>
+    <tr><td align="left">+setPeriod(p)<br align="left"/>+setPost(id)<br align="left"/>+table(all, posts)<br align="left"/></td></tr></table>>];
+  repo [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#B8860B">
+    <tr><td bgcolor="#B8860B"><font color="white"><b>MonitoringRepository</b></font></td></tr>
+    <tr><td align="left">+posts: Flow&lt;List&lt;Post&gt;&gt;<br align="left"/>+latest: Flow&lt;List&lt;DoseReading&gt;&gt;<br align="left"/>+alarms: Flow&lt;List&lt;Alarm&gt;&gt;<br align="left"/>+status: StateFlow&lt;SyncStatus&gt;<br align="left"/></td></tr>
+    <tr><td align="left">+sync(): Result&lt;SyncResult&gt;<br align="left"/>+history(postId, hours): Flow<br align="left"/>+addManual(postId, dose, note): Boolean<br align="left"/>-detectAlarms(fresh)<br align="left"/>-uploadPending()<br align="left"/></td></tr></table>>];
+  wrepo [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#B8860B">
+    <tr><td bgcolor="#B8860B"><font color="white"><b>WeatherRepository</b></font></td></tr>
+    <tr><td align="left">-ttlMs: Long</td></tr>
+    <tr><td align="left">+current(force): Result&lt;Weather&gt;</td></tr></table>>];
+  dao [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#6A4FB3">
+    <tr><td bgcolor="#6A4FB3"><font color="white"><b>«Room DAO» ReadingDao</b></font></td></tr>
+    <tr><td align="left">+observeLatest(): Flow<br align="left"/>+observeForPost(id, from): Flow<br align="left"/>+insertAll(items): List&lt;Long&gt;<br align="left"/>+lastAutoTime(): Long?<br align="left"/>+unsynced(): List<br align="left"/></td></tr></table>>];
+  db [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#6A4FB3">
+    <tr><td bgcolor="#6A4FB3"><font color="white"><b>«Room» AppDatabase</b></font></td></tr>
+    <tr><td align="left">+posts() +readings() +alarms()<br align="left"/>+attachments() +weather()<br align="left"/></td></tr></table>>];
+  api [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#6A4FB3">
+    <tr><td bgcolor="#6A4FB3"><font color="white"><b>«Retrofit» PrkApi</b></font></td></tr>
+    <tr><td align="left">+posts(): List&lt;PostDto&gt;<br align="left"/>+readings(since): ReadingsPage<br align="left"/>+upload(dto): ReadingDto<br align="left"/></td></tr></table>>];
+  srv [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#777777">
+    <tr><td bgcolor="#777777"><font color="white"><b>TestPrkServer : Interceptor</b></font></td></tr>
+    <tr><td align="left">+mode: ServerMode</td></tr>
+    <tr><td align="left">+intercept(chain): Response</td></tr></table>>];
+  an [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2E9D5B">
+    <tr><td bgcolor="#2E9D5B"><font color="white"><b>«object» RadiationAnalyzer</b></font></td></tr>
+    <tr><td align="left">+stats(values) +trend(values)<br align="left"/>+accumulatedDose(readings)<br align="left"/>+escalation(prev, cur)<br align="left"/>+validateDose(text)<br align="left"/></td></tr></table>>];
+  fc [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2E9D5B">
+    <tr><td bgcolor="#2E9D5B"><font color="white"><b>«object» Forecaster</b></font></td></tr>
+    <tr><td align="left">+holt(values, steps, α, β): Result</td></tr></table>>];
+  geo [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#2E9D5B">
+    <tr><td bgcolor="#2E9D5B"><font color="white"><b>«object» GeoMath / Meteo</b></font></td></tr>
+    <tr><td align="left">+distanceKm +bearingDeg +idw<br align="left"/>+nearest +downwindPosts<br align="left"/></td></tr></table>>];
+  mon [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#777777">
+    <tr><td bgcolor="#777777"><font color="white"><b>RealtimeMonitor</b></font></td></tr>
+    <tr><td align="left">+start() +stop()</td></tr></table>>];
+  def -> repo [label="використовує"]; def -> wrepo; pdvm -> repo; pdvm -> fc [style=dashed]; avm -> repo; avm -> an [style=dashed]; avm -> fc [style=dashed];
+  repo -> db [arrowhead=diamond, dir=back, label="має"]; db -> dao [arrowhead=odiamond]; repo -> api; api -> srv [style=dashed, label="HTTP"];
+  repo -> an [style=dashed]; wrepo -> db; def -> geo [style=dashed]; mon -> repo;
+}
