@@ -79,7 +79,7 @@ enum class Dest(val route: String, val title: String, val icon: ImageVector) {
 fun NppRoot(
     c: AppContainer,
     startRoute: String = Dest.DASHBOARD.route,
-    docActions: (DocumentsViewModel) -> DocActions = { DocActions() },
+    docActions: @Composable (DocumentsViewModel) -> DocActions = { DocActions() },
     requestLocation: () -> Unit = {},
     nav: NavHostController = rememberNavController()
 ) {
