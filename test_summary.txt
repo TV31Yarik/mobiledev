@@ -1,0 +1,30 @@
+ua.kpi.rgr.integration.RepositoryTest 8 0 0 10.568
+    ok secondSync_fetchesOnlyNewHours_withoutDuplicates 9.955
+    ok weather_cacheTtl_and_fallback 0.106
+    ok manualReading_savedOffline_uploadedOnNextSync 0.132
+    ok dao_uniqueIndex_and_latestQuery 0.052
+    ok mockWebServer_retryOn503_thenSuccess 0.134
+    ok serverErrors_areMapped 0.054
+    ok firstSync_loadsPostsAndTwoDays_andDetectsAlarms 0.069
+    ok offline_keepsCachedData_andReportsError 0.064
+ua.kpi.rgr.ui.AppFlowTest 6 0 0 6.28
+    ok addReading_validatesAndSaves 4.65
+    ok dashboard_showsWorstPostAndAlarmBanner 0.21
+    ok drawer_navigatesToAnalytics 0.42
+    ok posts_searchFiltersList 0.349
+    ok settings_themeIsStored 0.293
+    ok alarms_acknowledgeAll 0.358
+ua.kpi.rgr.ui.ScreenshotTour 3 0 0 3.575
+    ok tour_light 2.741
+    ok report_pages 0.249
+    ok tour_dark_and_offline 0.584
+ua.kpi.rgr.unit.DomainTest 9 0 0 0.02
+    ok holt_followsLinearTrend 0.003
+    ok meteo_downwindAndWashout 0.005
+    ok csv_roundTrip_andErrors 0.007
+    ok generator_deterministic_withIncident 0.002
+    ok geo_distance_bearing_idw 0.0
+    ok level_boundaries 0.001
+    ok stats_trend_and_accumulatedDose 0.001
+    ok validateDose_cases 0.001
+    ok escalation_onlyWhenLevelRises 0.0

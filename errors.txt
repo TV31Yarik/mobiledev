@@ -1,0 +1,8 @@
+BUILD SUCCESSFUL in 1m 14s
+31 actionable tasks: 31 executed
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+--
+BUILD SUCCESSFUL in 1m 54s
+100 actionable tasks: 79 executed, 21 up-to-date
